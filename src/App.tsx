@@ -42,6 +42,7 @@ import {
   Bell,
   BellDot,
   AlertCircle,
+  Menu,
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import { 
@@ -124,6 +125,7 @@ export default function App() {
   const [logs, setLogs] = React.useState<AuditLog[]>(INITIAL_AUDIT_LOGS);
   const [inventory, setInventory] = React.useState(SUPPLY_CHAIN_INVENTORY);
   const [isNotificationPanelOpen, setIsNotificationPanelOpen] = React.useState(false);
+  const [isSidebarOpen, setIsSidebarOpen] = React.useState(false);
   
   const addLog = (action: string, section: string, status: AuditLog['status'], details: string) => {
     const newLog: AuditLog = {
@@ -327,20 +329,45 @@ Plan:
   };
 
   return (
-    <div className="flex h-screen overflow-hidden bg-slate-100">
+    <div className="flex h-screen overflow-hidden bg-slate-100 relative">
+      {/* Mobile Sidebar Overlay */}
+      <AnimatePresence>
+        {isSidebarOpen && (
+          <motion.div 
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            onClick={() => setIsSidebarOpen(false)}
+            className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-40 lg:hidden"
+          />
+        )}
+      </AnimatePresence>
+
       {/* Sidebar */}
-      <aside className="w-[240px] bg-slate-900 text-white p-6 flex flex-col border-r border-slate-800 shrink-0">
-        <h2 className="text-xl font-black mb-10 text-sky-400 flex items-center gap-2 tracking-tight">
-          Yesmadam <span className="text-white opacity-90">Console</span>
-        </h2>
+      <aside className={cn(
+        "fixed inset-y-0 left-0 z-50 w-[260px] bg-slate-900 text-white p-6 flex flex-col border-r border-slate-800 transition-transform duration-300 ease-in-out lg:relative lg:translate-x-0 lg:z-0 shrink-0",
+        isSidebarOpen ? "translate-x-0" : "-translate-x-full"
+      )}>
+        <div className="flex items-center justify-between mb-10">
+          <h2 className="text-xl font-black text-sky-400 flex items-center gap-2 tracking-tight">
+            Yesmadam <span className="text-white opacity-90">Console</span>
+          </h2>
+          <button 
+            onClick={() => setIsSidebarOpen(false)}
+            className="lg:hidden p-2 text-slate-400 hover:text-white"
+          >
+            <X className="w-6 h-6" />
+          </button>
+        </div>
         
-        <nav className="flex-1 space-y-8">
+        <nav className="flex-1 space-y-8 overflow-y-auto no-scrollbar">
           <div>
             <div className="text-[11px] font-bold uppercase text-slate-400 tracking-[0.2em] mb-4 px-3">Management</div>
             <ul className="space-y-2">
               <li 
                 onClick={() => {
                   setActiveTab('overview');
+                  setIsSidebarOpen(false);
                   addLog('TAB_CHANGE', 'Overview', 'info', 'User navigated to Overview dashboard');
                 }}
                 className={cn(
@@ -353,6 +380,7 @@ Plan:
               <li 
                 onClick={() => {
                   setActiveTab('matchmaking');
+                  setIsSidebarOpen(false);
                   addLog('TAB_CHANGE', 'Matchmaking', 'info', 'User initiated neural matchmaking interface');
                 }}
                 className={cn(
@@ -365,6 +393,7 @@ Plan:
               <li 
                 onClick={() => {
                   setActiveTab('supply_chain');
+                  setIsSidebarOpen(false);
                   addLog('TAB_CHANGE', 'Supply Chain', 'info', 'User accessed supply network metrics');
                 }}
                 className={cn(
@@ -377,6 +406,7 @@ Plan:
               <li 
                 onClick={() => {
                   setActiveTab('derma_intel');
+                  setIsSidebarOpen(false);
                   addLog('TAB_CHANGE', 'Derma Intel', 'info', 'User viewing historical clinical data');
                 }}
                 className={cn(
@@ -395,6 +425,7 @@ Plan:
               <li 
                 onClick={() => {
                   setActiveTab('home_salon');
+                  setIsSidebarOpen(false);
                   addLog('TAB_CHANGE', 'Home Salon', 'info', 'User analyzing salon fleet performance');
                 }}
                 className={cn(
@@ -407,6 +438,7 @@ Plan:
               <li 
                 onClick={() => {
                   setActiveTab('facility');
+                  setIsSidebarOpen(false);
                   addLog('TAB_CHANGE', 'Facility', 'info', 'User accessed derma facility live portal');
                 }}
                 className={cn(
@@ -425,6 +457,7 @@ Plan:
               <li 
                 onClick={() => {
                   setActiveTab('audits');
+                  setIsSidebarOpen(false);
                   addLog('TAB_CHANGE', 'Audit Log', 'info', 'Administrator accessed system audit logs');
                 }}
                 className={cn(
@@ -447,10 +480,16 @@ Plan:
       {/* Main Container */}
       <div className="flex-1 flex flex-col min-w-0">
         {/* Header */}
-        <header className="h-[60px] bg-white border-b border-slate-200 px-6 flex items-center justify-between shrink-0">
-          <div className="flex items-center gap-8">
-            <div>
-              <h1 className="text-xl font-bold tracking-tight text-slate-900 leading-none mb-1">
+        <header className="min-h-[60px] py-4 lg:py-0 lg:h-[60px] bg-white border-b border-slate-200 px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between shrink-0 gap-4">
+          <div className="flex items-center gap-4 w-full sm:w-auto">
+            <button 
+              onClick={() => setIsSidebarOpen(true)}
+              className="lg:hidden p-2 -ml-2 text-slate-500 hover:bg-slate-100 rounded-lg"
+            >
+              <Menu className="w-6 h-6" />
+            </button>
+            <div className="flex-1 sm:flex-none min-w-0">
+              <h1 className="text-lg sm:text-xl font-bold tracking-tight text-slate-900 leading-none mb-1 truncate">
                 {activeTab === 'overview' ? 'Operations MVP Dashboard' : 
                  activeTab === 'matchmaking' ? 'Supply & Demand Matchmaking' :
                  activeTab === 'supply_chain' ? 'Supply Chain & P&L Control' :
@@ -488,7 +527,7 @@ Plan:
             </div>
           </div>
           
-          <div className="flex gap-8">
+          <div className="flex flex-col sm:flex-row gap-4 sm:gap-8 w-full sm:w-auto mt-4 sm:mt-0">
             <HeaderKPI 
               label={activeTab === 'overview' ? "GLOBAL EBITDA" : activeTab === 'audits' ? "LOG INTEGRITY" : "DERMA CTR"} 
               value={
@@ -535,7 +574,7 @@ Plan:
         </header>
 
         {/* Content */}
-        <main className="flex-1 overflow-y-auto p-8 space-y-8 no-scrollbar bg-slate-50">
+        <main className="flex-1 overflow-y-auto p-4 sm:p-8 space-y-8 no-scrollbar bg-slate-50">
           
           {/* Removed Real-time Alerts Ticker as per requirement - shifted to Notification Icon */}
 
@@ -789,32 +828,32 @@ Plan:
                 <div className="w-full grid grid-cols-12 gap-8 animate-in fade-in slide-in-from-bottom-4 duration-700">
                   <div className="col-span-12 lg:col-span-8 flex flex-col gap-8">
                     {/* Operational Flow Visualization - Redesigned as a Tactical Pipeline */}
-                    <section className="bg-slate-900 border-none p-10 rounded-[3rem] shadow-2xl relative overflow-hidden">
+                    <section className="bg-slate-900 border-none p-6 sm:p-10 rounded-[2rem] sm:rounded-[3rem] shadow-2xl relative overflow-hidden">
                       <div className="absolute top-0 right-0 w-1/2 h-full bg-indigo-500/5 blur-[120px] pointer-events-none"></div>
                       <div className="relative z-10">
-                        <div className="flex items-center justify-between mb-16">
-                          <div className="space-y-1">
-                            <h3 className="text-2xl font-black text-white tracking-tighter uppercase">Logistics Pipeline Hub</h3>
-                            <div className="flex items-center gap-2">
+                        <div className="flex flex-col sm:flex-row items-center sm:items-start justify-between mb-8 sm:mb-16 gap-6">
+                          <div className="space-y-1 text-center sm:text-left">
+                            <h3 className="text-xl sm:text-2xl font-black text-white tracking-tighter uppercase">Logistics Pipeline Hub</h3>
+                            <div className="flex items-center justify-center sm:justify-start gap-2">
                               <span className="w-2 h-2 rounded-full bg-indigo-500 animate-pulse"></span>
                               <p className="text-[11px] text-indigo-400 font-black uppercase tracking-[0.2em]">Autonomous Supply Propagation • Active</p>
                             </div>
                           </div>
                           <div className="flex gap-4">
-                             <div className="bg-white/5 border border-white/10 px-5 py-3 rounded-2xl flex flex-col items-end">
+                             <div className="bg-white/5 border border-white/10 px-4 sm:px-5 py-2 sm:py-3 rounded-2xl flex flex-col items-end">
                                <span className="text-[9px] font-black text-slate-500 uppercase tracking-widest">Network Latency</span>
                                <span className="text-lg font-black text-white">14ms</span>
                              </div>
-                             <div className="bg-emerald-500/10 border border-emerald-500/20 px-5 py-3 rounded-2xl flex flex-col items-end">
+                             <div className="bg-emerald-500/10 border border-emerald-500/20 px-4 sm:px-5 py-2 sm:py-3 rounded-2xl flex flex-col items-end">
                                <span className="text-[9px] font-black text-emerald-500 uppercase tracking-widest">Sync Integrity</span>
                                <span className="text-lg font-black text-emerald-400">99.9%</span>
                              </div>
                           </div>
                         </div>
 
-                        <div className="flex items-start justify-between relative px-4">
+                        <div className="flex flex-col sm:flex-row items-center sm:items-start justify-between relative px-4 gap-8">
                            {/* Connecting Line background */}
-                           <div className="absolute top-10 left-0 w-full h-[2px] bg-white/5 z-0"></div>
+                           <div className="absolute top-10 left-0 w-full h-[2px] bg-white/5 z-0 hidden sm:block"></div>
                            
                            {[
                              { label: 'Central Depot', icon: Warehouse, val: '12.4k', sub: 'Inventory Pool', color: 'text-indigo-400' },
@@ -822,7 +861,7 @@ Plan:
                              { label: 'Merchant Hub', icon: Truck, val: '148', sub: 'Active Dispatches', color: 'text-amber-400' },
                              { label: 'Last Mile', icon: User, val: '94%', sub: 'SLA Fulfillment', color: 'text-emerald-400' }
                            ].map((step, idx) => (
-                             <div key={idx} className="flex flex-col items-center group relative z-10">
+                             <div key={idx} className="flex flex-col items-center group relative z-10 w-full sm:w-auto">
                                <div className={cn(
                                  "w-20 h-20 rounded-3xl flex items-center justify-center mb-6 transition-all duration-500 group-hover:scale-110 group-hover:rotate-3",
                                  "bg-slate-800 border-2 border-white/5 shadow-2xl shadow-indigo-500/10 group-hover:border-indigo-500/50"
@@ -850,15 +889,15 @@ Plan:
                     </section>
 
                     {/* Redesigned Inventory Velocity Matrix */}
-                    <section className="bg-white rounded-[3rem] shadow-sm border border-slate-100 overflow-hidden flex flex-col p-10">
-                      <div className="flex items-center justify-between mb-10">
+                    <section className="bg-white rounded-[2rem] sm:rounded-[3rem] shadow-sm border border-slate-100 overflow-hidden flex flex-col p-6 sm:p-10">
+                      <div className="flex flex-col sm:flex-row items-center sm:items-start justify-between mb-8 sm:mb-10 gap-6">
                         <div className="flex items-center gap-5">
-                          <div className="w-14 h-14 bg-slate-900 rounded-2xl flex items-center justify-center shadow-xl shadow-slate-900/20">
-                            <Activity className="w-8 h-8 text-white" />
+                          <div className="w-12 h-12 sm:w-14 sm:h-14 bg-slate-900 rounded-xl sm:rounded-2xl flex items-center justify-center shadow-xl shadow-slate-900/20 shrink-0">
+                            <Activity className="w-6 h-6 sm:w-8 sm:h-8 text-white" />
                           </div>
                           <div>
-                            <h3 className="text-xl font-black text-slate-900 tracking-tighter uppercase">Inventory Velocity Matrix</h3>
-                            <p className="text-[11px] text-slate-400 font-bold uppercase tracking-widest mt-0.5">Statistical Demand-Supply Convergence</p>
+                            <h3 className="text-lg sm:text-xl font-black text-slate-900 tracking-tighter uppercase leading-tight">Inventory Velocity Matrix</h3>
+                            <p className="text-[10px] sm:text-[11px] text-slate-400 font-bold uppercase tracking-widest mt-0.5">Statistical Demand-Supply Convergence</p>
                           </div>
                         </div>
                         <div className="flex gap-4">
@@ -892,8 +931,8 @@ Plan:
                         </ResponsiveContainer>
                       </div>
 
-                      <div className="mt-8 grid grid-cols-2 gap-8 pt-8 border-t border-slate-50">
-                        <div className="bg-rose-50 p-6 rounded-3xl border border-rose-100 flex items-start gap-4">
+                      <div className="mt-8 grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-8 pt-8 border-t border-slate-50">
+                        <div className="bg-rose-50 p-4 sm:p-6 rounded-2xl sm:rounded-3xl border border-rose-100 flex items-start gap-4">
                           <AlertTriangle className="w-8 h-8 text-rose-500 shrink-0 mt-1" />
                           <div>
                             <span className="text-[11px] font-black text-rose-600 uppercase tracking-widest block mb-1">Bottleneck Analysis</span>
@@ -920,7 +959,7 @@ Plan:
 
                   <div className="col-span-12 lg:col-span-4 flex flex-col gap-8">
                      {/* Stock Metrics Sidebar Improvements */}
-                    <section className="bg-white p-10 rounded-[3rem] shadow-sm border border-slate-100 flex flex-col items-center text-center">
+                    <section className="bg-white p-6 sm:p-10 rounded-[2rem] sm:rounded-[3rem] shadow-sm border border-slate-100 flex flex-col items-center text-center">
                         <div className="w-16 h-16 bg-slate-100 rounded-[2rem] flex items-center justify-center mb-6">
                            <Package className="w-8 h-8 text-slate-900" />
                         </div>
@@ -989,7 +1028,7 @@ Plan:
                         </div>
                     </section>
                     
-                    <section className="bg-indigo-600 p-10 rounded-[3rem] text-white shadow-2xl shadow-indigo-200 relative overflow-hidden group">
+                    <section className="bg-indigo-600 p-6 sm:p-10 rounded-[2rem] sm:rounded-[3rem] text-white shadow-2xl shadow-indigo-200 relative overflow-hidden group">
                        <div className="absolute -top-10 -right-10 w-40 h-40 bg-white/5 rounded-full blur-3xl group-hover:scale-150 transition-transform duration-1000"></div>
                        <div className="relative z-10">
                           <div className="flex items-center gap-3 mb-8">
@@ -1513,7 +1552,7 @@ Plan:
           {activeTab === 'home_salon' && (
             <div className="grid grid-cols-12 gap-4 content-start">
               {/* Location Selection Sidebar */}
-              <aside className="col-span-3 space-y-4">
+              <aside className="col-span-12 lg:col-span-3 space-y-4 order-2 lg:order-1">
                 <section className="card-container bg-white border border-slate-200 p-4">
                    <div className="text-[10px] font-black text-slate-500 uppercase tracking-widest mb-4 flex items-center justify-between">
                       <span>Service Hubs</span>
@@ -1582,7 +1621,7 @@ Plan:
               </aside>
 
               {/* Main Analysis Area */}
-              <div className="col-span-9 space-y-4">
+              <div className="col-span-12 lg:col-span-9 space-y-4 order-1 lg:order-2">
                 <div className="flex justify-between items-center bg-white p-4 rounded-2xl border border-slate-200">
                    <div className="flex items-center gap-2">
                      <MapPin className="w-4 h-4 text-sky-600" />
@@ -1601,8 +1640,9 @@ Plan:
                    </button>
                 </div>
 
-                <div className="grid grid-cols-4 gap-4">
-                  <div className="card-container bg-white flex flex-col p-4 border border-slate-200">
+                    {/* Home Salon top KPIs */}
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                      <div className="card-container bg-white flex flex-col p-4 border border-slate-200">
                     <div className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1">Total Revenue</div>
                     <div className="text-2xl font-black text-slate-900 tracking-tighter">
                       {HOME_SALON_LOCATIONS.find(l => l.id === selectedHomeSalonLocation)?.revenue}
@@ -1823,7 +1863,7 @@ Plan:
           {activeTab === 'derma_intel' && (
             <div className="grid grid-cols-12 gap-4">
               {/* Derma Command Center KPIs */}
-              <section className="card-container col-span-12 grid grid-cols-4 gap-4 bg-slate-900 border-none">
+              <section className="card-container col-span-12 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 bg-slate-900 border-none">
                  {DERMA_COMMAND_KPIs.map((kpi, idx) => (
                    <div key={idx} className="p-4 bg-white/5 border border-white/10 rounded-xl">
                       <div className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1">{kpi.label}</div>
@@ -1845,7 +1885,7 @@ Plan:
               </section>
 
               {/* Derma Historical Trends */}
-              <section className="card-container col-span-8 flex flex-col">
+              <section className="card-container col-span-12 lg:col-span-8 flex flex-col">
                 <div className="section-header">
                   <span>Facility Growth & Revenue Trends • {timeFilter} Analysis</span>
                   <div className="flex gap-2">
@@ -1875,7 +1915,7 @@ Plan:
               </section>
 
               {/* Service Details Breakdown */}
-              <section className="card-container col-span-4">
+              <section className="card-container col-span-12 lg:col-span-4">
                 <div className="section-header">
                   <span>Core Service Velocity</span>
                 </div>
@@ -1896,7 +1936,7 @@ Plan:
               </section>
 
               {/* Doctors Pool Analysis */}
-              <section className="card-container col-span-7">
+              <section className="card-container col-span-12 lg:col-span-7">
                 <div className="section-header">
                   <span>Medical Pool Analysis (Pedigree & Availability)</span>
                   <div className="text-[10px] font-mono text-slate-400">
@@ -1937,7 +1977,7 @@ Plan:
               </section>
 
               {/* Patient History Detail (Contextual) */}
-              <section className="card-container col-span-5 flex flex-col bg-slate-900 text-white">
+              <section className="card-container col-span-12 lg:col-span-5 flex flex-col bg-slate-900 text-white">
                 <div className="section-header">
                   <span className="text-sky-300">Hub Patient Live Feed</span>
                   {currentDoctor && <span className="text-[10px] font-mono text-slate-400">Linked to {currentDoctor.name}</span>}
@@ -2001,7 +2041,7 @@ Plan:
 
               {/* Prominent Room Status Overview */}
               <section className="col-span-12">
-                <div className="grid grid-cols-6 gap-3">
+                <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
                   {rooms.map(room => (
                     <div key={room.id} className={cn(
                       "bg-white border rounded-2xl p-3 flex flex-col gap-2 transition-all hover:shadow-lg hover:-translate-y-1 relative group",
@@ -2053,7 +2093,7 @@ Plan:
               </section>
 
               {/* Sidebar: Doctor Selector & Hub Stats */}
-              <aside className="col-span-3 space-y-4">
+              <aside className="col-span-12 lg:col-span-3 space-y-4 order-2 lg:order-1">
                 <section className="card-container bg-slate-900 text-white border-none p-0 overflow-hidden">
                   <div className="p-3 bg-white/5 border-b border-white/10 flex justify-between items-center">
                     <span className="text-[10px] font-bold text-sky-400 uppercase tracking-widest">Medical Staff On-Duty</span>
@@ -2105,12 +2145,12 @@ Plan:
               </aside>
 
               {/* Main Doctor Interface */}
-              <div className="col-span-9 space-y-4">
+              <div className="col-span-12 lg:col-span-9 space-y-4 order-1 lg:order-2">
                 {/* Active Patient Card */}
                 <section className="card-container bg-white border-2 border-slate-900 p-0 overflow-hidden">
-                  <div className="flex">
+                  <div className="flex flex-col lg:flex-row">
                     {/* Left: Patient Info */}
-                    <div className="w-1/3 p-6 border-r border-slate-100 bg-slate-50/50">
+                    <div className="w-full lg:w-1/3 p-4 sm:p-6 border-b lg:border-b-0 lg:border-r border-slate-100 bg-slate-50/50">
                       <div className="text-[10px] font-bold text-slate-400 uppercase mb-4 tracking-widest">Active Treatment Context</div>
                       <div className="flex items-center gap-4 mb-6">
                         <div className="w-14 h-14 bg-slate-900 text-white rounded-full flex items-center justify-center font-bold text-xl uppercase border-4 border-white shadow-md">
@@ -2256,7 +2296,7 @@ Plan:
                       </div>
                     </div>
                     
-                    <div className="grid grid-cols-7 gap-2 max-h-[300px] overflow-y-auto pr-1 no-scrollbar">
+                    <div className="flex flex-col lg:grid lg:grid-cols-7 gap-2 max-h-[400px] overflow-y-auto pr-1 no-scrollbar">
                       {availability[selectedDr].slice(0, availabilityDays).map((day: any, idx: number) => (
                         <div key={idx} className="flex flex-col gap-2">
                           <div className="bg-slate-50 rounded p-2 text-center border border-slate-100">
@@ -2291,9 +2331,9 @@ Plan:
                 )}
 
                 {/* Patient Queue & Notes Grid */}
-                <div className="grid grid-cols-5 gap-4">
+                <div className="grid grid-cols-1 lg:grid-cols-5 gap-4">
                   {/* Clinical Consultation Notes */}
-                  <section className="card-container col-span-3">
+                  <section className="card-container col-span-1 lg:col-span-3">
                     <div className="section-header border-b border-slate-100 pb-2 mb-3">
                       <span>Clinical Consultation Notes</span>
                       <div className={cn(
@@ -2324,7 +2364,7 @@ Plan:
                   </section>
 
                   {/* AI Strategic Decision Support */}
-                  <section className="card-container col-span-2 bg-indigo-900 text-white border-none">
+                  <section className="card-container col-span-1 lg:col-span-2 bg-indigo-900 text-white border-none">
                     <div className="section-header border-b border-white/10 pb-2 mb-3">
                       <div className="flex items-center gap-2">
                         <Zap className="w-4 h-4 text-amber-400" />
