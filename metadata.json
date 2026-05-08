@@ -1,0 +1,6 @@
+{
+  "name": "Yesmadam Ops & Economics",
+  "description": "Executive MVP dashboard for Home Salon & Derma Vertical operations, focusing on unit economics and supply-demand matchmaking.",
+  "requestFramePermissions": ["camera"],
+  "majorCapabilities": []
+}
